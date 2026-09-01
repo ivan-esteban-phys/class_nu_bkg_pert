@@ -12,7 +12,7 @@ For download and information, see http://class-code.net
 Different neutrino masses for background and perturbations
 -----------------------------------
 
-Coding and debugging: Toni Bertolez-Martinez, Rasmi Hajjar. Code adapted to CLASS v3.3.4 by Ivan Esteban.
+Coding and debugging: Toni Bertolez-Martinez, Rasmi Hajjar. Code adapted to CLASS v3.3.4 (which corresponds to the latest CLASS as of September 2026) by Ivan Esteban.
 
 See default_nufld.ini for an example run. The species corresponding to neutrinos with different background and perturbations masses is called nufld.
 
