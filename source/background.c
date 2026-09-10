@@ -2139,12 +2139,6 @@ int background_nufld_init(
     pba->factor_nufld[k]=pba->deg_nufld[k]*4*_PI_*pow(pba->T_cmb*pba->T_nufld*_k_B_,4)*8*_PI_*_G_
       /3./pow(_h_P_/2./_PI_,3)/pow(_c_,7)*_Mpc_over_m_*_Mpc_over_m_;
 
-    /* If allocated, deallocate interpolation table:  */
-    if ((pba->got_files!=NULL)&&(pba->got_files[k]==_TRUE_)) {
-      free(pbadist.q);
-      free(pbadist.f0);
-      free(pbadist.d2f0);
-    }
   }
 
 
