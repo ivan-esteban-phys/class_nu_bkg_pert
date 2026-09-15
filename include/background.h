@@ -396,7 +396,6 @@ struct background_parameters_for_distributions {
 
   /* Index of current distribution function */
   int n_ncdm;
-  int n_nufld;
 
   /* Used for interpolating in file of tabulated p-s-d: */
   int tablesize;
@@ -695,7 +694,7 @@ extern "C" {
 
 //@{
 
-// For nufld, we use the same precision parameters, so no need to duplicate
+// For nufld we use the same precision parameters, so no need to duplicate
 
 #define _SCALE_BACK_ 0.1  /**< logarithmic step used when searching
                              for an initial scale factor at which ncdm

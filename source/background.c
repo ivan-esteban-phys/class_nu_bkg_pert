@@ -413,9 +413,7 @@ int background_functions(
   /* background nufld quantities, using only m */
   double rho_nufld_mass, p_nufld_mass, pseudo_p_nufld_mass;
   /* equation of state of nufld, using the perturbations mass */
-  double w_nufld_mass, w_prime_nufld_mass;
-  /* derivative of the pressure of nufld species */
-  double p_prime_nufld;
+  double w_nufld_mass;
   /* fluid's time-dependent equation of state parameter */
   double w_fld, dw_over_da, integral_fld;
   /* scalar field quantities */
@@ -1976,10 +1974,9 @@ int background_nufld_init(
                          struct background *pba
                          ) {
 
-  int index_q, k,tolexp,row,status,filenum;
-  double f0m2,f0m1,f0,f0p1,f0p2,dq,q,df0dq,tmp1,tmp2;
+  int index_q, k,tolexp;
+  double f0m2,f0m1,f0,f0p1,f0p2,dq,q,df0dq;
   struct background_parameters_for_distributions pbadist;
-  FILE *psdfile;
 
   pbadist.pba = pba;
 
@@ -1995,8 +1992,7 @@ int background_nufld_init(
   class_alloc(pba->q_size_nufld_bg,sizeof(int)*pba->N_nufld,pba->error_message);
   class_alloc(pba->factor_nufld,sizeof(double)*pba->N_nufld,pba->error_message);
 
-  for (k=0, filenum=0; k<pba->N_nufld; k++) {
-    pbadist.n_nufld = k;
+  for (k=0; k<pba->N_nufld; k++) {
     pbadist.q = NULL;
     pbadist.tablesize = 0;
 
@@ -2783,7 +2779,6 @@ int background_initial_conditions(
                "Search for initial scale factor a such that all nufld species are relativistic failed.");
   }
 
-
   /* Set initial values of {B} variables: */
   Omega_rad = pba->Omega0_g;
   if (pba->has_ur == _TRUE_) {
@@ -3054,7 +3049,6 @@ int background_output_titles(
       class_store_columntitle(titles,tmp,_TRUE_);
       class_sprintf(tmp,"(.)w_prime_mass_nufld[%d]",n);
       class_store_columntitle(titles,tmp,_TRUE_);
-
     }
   }
   class_store_columntitle(titles,"(.)rho_lambda",pba->has_lambda);
@@ -3447,16 +3441,15 @@ int background_output_budget(
       }
     }
     if (pba->N_nufld > 0) {
-      printf(" ---> Non-Cold Dark Matter Species (incl. massive neutrinos)\n");
+      printf(" ---> Neutrinos with different background and perturbations masses\n");
     }
     if (pba->N_nufld > 0) {
       for (index_nufld=0;index_nufld<pba->N_nufld;++index_nufld) {
-        printf("-> %-26s%-4d Omega = %-15g , omega = %-15g\n","Non-Cold Species Nr.",index_nufld+1,pba->Omega0_nufld[index_nufld],pba->Omega0_nufld[index_nufld]*pba->h*pba->h);
+        printf("-> %-26s%-4d Omega = %-15g , omega = %-15g\n","Neutrino Species Nr.",index_nufld+1,pba->Omega0_nufld[index_nufld],pba->Omega0_nufld[index_nufld]*pba->h*pba->h);
         budget_neutrino+=pba->Omega0_nufld[index_nufld];
         budget_matter+=pba->Omega0_nufld[index_nufld];
       }
     }
-
 
     printf(" ---> Relativistic Species \n");
     class_print_species("Photons",g);
@@ -3503,9 +3496,8 @@ int background_output_budget(
     }
     if (pba->N_nufld > 0) {
       printf(" - Non-Free-Streaming Matter      Omega = %-15g , omega = %-15g \n",pba->Omega0_nfsm,pba->Omega0_nfsm*pba->h*pba->h);
-      printf(" - Neutrino fluid                 Omega = %-15g , omega = %-15g \n",budget_neutrino,budget_neutrino*pba->h*pba->h);
+      printf(" - Neutrinos                      Omega = %-15g , omega = %-15g \n",budget_neutrino,budget_neutrino*pba->h*pba->h);
     }
-
     if ((pba->has_lambda == _TRUE_) || (pba->has_fld == _TRUE_) || (pba->has_scf == _TRUE_) || (pba->has_curvature == _TRUE_)) {
       printf(" Other Content                    Omega = %-15g , omega = %-15g \n",budget_other,budget_other*pba->h*pba->h);
     }
