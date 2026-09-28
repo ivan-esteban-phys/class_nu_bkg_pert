@@ -1086,7 +1086,7 @@ int background_free_input(
       free(pba->ncdm_psd_parameters);
   }
 
-  if (pba->Omega0_nufld_tot != 0.) {
+  if (pba->N_nufld > 0) {
     for (k=0; k<pba->N_nufld; k++) {
       free(pba->q_nufld[k]);
       free(pba->w_nufld[k]);
@@ -1164,7 +1164,7 @@ int background_indices(
   if (pba->Omega0_ncdm_tot != 0.)
     pba->has_ncdm = _TRUE_;
 
-  if (pba->Omega0_nufld_tot != 0.)
+  if (pba->N_nufld > 0)
     pba->has_nufld = _TRUE_;
 
   if (pba->Omega0_dcdmdr != 0.) {
