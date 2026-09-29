@@ -7804,10 +7804,8 @@ int perturbations_total_stress_energy(
   double rho_plus_p_nufld;
   int n_nufld;
   double rho_nufld_bg,p_nufld_bg;
-  double shear_nufld[pba->N_nufld];
-  double *shear_nufld_ptr = shear_nufld;
-  double ceff2_nufld_bltz[pba->N_nufld];
-  double *ceff2_nufld_bltz_ptr = ceff2_nufld_bltz;
+  double delta_nufld, theta_nufld;
+  double *shear_nufld=NULL, *ceff2_nufld_bltz=NULL;
   double w_nufld,w_prime_nufld,ca2_nufld, cs2_nufld;
   double rho_dr_over_f;
   double delta_rho_scf, delta_p_scf, psi;
@@ -8156,10 +8154,12 @@ int perturbations_total_stress_energy(
 
     /* Neutrinos with different background and perturbations masses */
     if (pba->has_nufld == _TRUE_) {
+      class_alloc(shear_nufld, sizeof(double)*pba->N_nufld, ppt->error_message);
+      class_alloc(ceff2_nufld_bltz, sizeof(double)*pba->N_nufld, ppt->error_message);
 
       class_call(variables_nufld_from_tower(ppw,pba,y,k,
-                                            ceff2_nufld_bltz_ptr,
-                                            shear_nufld_ptr),
+                                            ceff2_nufld_bltz,
+                                            shear_nufld),
                  pba->error_message,pba->error_message);
 
       for (n_nufld=0; n_nufld < pba->N_nufld; n_nufld++){
@@ -8167,23 +8167,25 @@ int perturbations_total_stress_energy(
         p_nufld_bg = ppw->pvecback[pba->index_bg_p_nufld1+n_nufld];
         rho_plus_p_nufld = rho_nufld_bg + p_nufld_bg;
 
+	delta_nufld = y[ppw->pv->index_pt_delta_nufld1+n_nufld];
+	theta_nufld = y[ppw->pv->index_pt_theta_nufld1+n_nufld];
         if ((ppt->has_source_delta_nufld == _TRUE_) || (ppt->has_source_theta_nufld == _TRUE_) || (ppt->has_source_delta_m == _TRUE_)) {
-          ppw->delta_nufld[n_nufld] = y[ppw->pv->index_pt_delta_nufld1+n_nufld];
-          ppw->theta_nufld[n_nufld] = y[ppw->pv->index_pt_theta_nufld1+n_nufld];
+          ppw->delta_nufld[n_nufld] = delta_nufld;
+          ppw->theta_nufld[n_nufld] = theta_nufld;
           ppw->shear_nufld[n_nufld] = shear_nufld[n_nufld];
         }
 
-        ppw->delta_rho        += rho_nufld_bg*ppw->delta_nufld[n_nufld];
-        ppw->rho_plus_p_theta += rho_plus_p_nufld*ppw->theta_nufld[n_nufld];
-        ppw->rho_plus_p_shear += rho_plus_p_nufld*ppw->shear_nufld[n_nufld];
+        ppw->delta_rho        += rho_nufld_bg*delta_nufld;
+        ppw->rho_plus_p_theta += rho_plus_p_nufld*theta_nufld;
+        ppw->rho_plus_p_shear += rho_plus_p_nufld*shear_nufld[n_nufld];
         ppw->rho_plus_p_tot   += rho_plus_p_nufld;
 
         w_nufld = ppw->pvecback[pba->index_bg_w_nufld1+n_nufld];
         w_prime_nufld = ppw->pvecback[pba->index_bg_w_prime_nufld1+n_nufld];
         ca2_nufld = w_nufld - w_prime_nufld/(3*a_prime_over_a*(1+w_nufld));
-        cs2_nufld = ceff2_nufld_bltz[n_nufld] + (ceff2_nufld_bltz[n_nufld] - ca2_nufld)*3*a_prime_over_a*(1+w_nufld)*ppw->theta_nufld[n_nufld]/k2/ppw->delta_nufld[n_nufld];
 
-        ppw->delta_p += cs2_nufld*ppw->delta_nufld[n_nufld]*rho_nufld_bg; // The rationale here is as follows: \deltaP is a function of (c_eff^2, \delta, \theta, w, wprime, \rho). Following our logic, the first 3 variables are controlled by m_pert and the last 3 variables by m_bkg
+        ppw->delta_p += delta_nufld*rho_nufld_bg*ceff2_nufld_bltz[n_nufld] + rho_nufld_bg*(ceff2_nufld_bltz[n_nufld] - ca2_nufld)*3*a_prime_over_a*(1+w_nufld)*theta_nufld/k2;
+	// The rationale here is as follows: \deltaP is a function of (c_eff^2, \delta, \theta, w, wprime, \rho). Following our logic, the first 3 variables are controlled by m_pert and the last 3 variables by m_bkg
       }
 
       if (ppt->has_source_delta_m == _TRUE_) {
@@ -8605,6 +8607,11 @@ int perturbations_total_stress_energy(
                ppt->error_message,
                "Tensor perturbations for nufld not coded yet");    
   }
+
+  if (pba->has_nufld == _TRUE_){
+    free(shear_nufld);
+    free(ceff2_nufld_bltz);
+  }  
 
   return _SUCCESS_;
 }

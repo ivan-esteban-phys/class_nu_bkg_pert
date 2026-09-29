@@ -401,15 +401,12 @@ int background_functions(
   /* index for n_nufld species */
   int n_nufld;
   /* equation of state of nufld species*/
-  double w_nufld[pba->N_nufld];
-  double * w_nufld_ptr = w_nufld;
+  double w_nufld;
   /* derivative (with respect to a) of the equation of state  of nufld species*/
-  double dw_over_da_nufld[pba->N_nufld];
-  double * dw_over_da_nufld_ptr = dw_over_da_nufld;
+  double dw_over_da_nufld;
   /* exp(-3 int((1+w)/a)) of nufld species */
-  double intw_nufld[pba->N_nufld];
-  double * intw_nufld_ptr = intw_nufld;
-  double pseudo_p_nufld_mass_list[pba->N_nufld], p_nufld_mass_list[pba->N_nufld];
+  double intw_nufld;
+  double *pseudo_p_nufld_mass_list=NULL, *p_nufld_mass_list=NULL;
   /* background nufld quantities, using only m */
   double rho_nufld_mass, p_nufld_mass, pseudo_p_nufld_mass;
   /* equation of state of nufld, using the perturbations mass */
@@ -551,16 +548,18 @@ int background_functions(
 
   /* nufld */
   if (pba->has_nufld == _TRUE_) {
-
+    class_alloc(p_nufld_mass_list, sizeof(double)*pba->N_nufld, pba->error_message);
+    class_alloc(pseudo_p_nufld_mass_list, sizeof(double)*pba->N_nufld, pba->error_message);
+      
     /* Loop over species: */
     for (n_nufld=0; n_nufld<pba->N_nufld; n_nufld++) {
 
       /* functioning returning the arbitrary equation of state that we want to impose. */
       class_call(background_w_nufld(pba,
                                     a,
-                                    w_nufld_ptr+n_nufld, 
-                                    dw_over_da_nufld_ptr+n_nufld, 
-                                    intw_nufld_ptr+n_nufld), 
+                                    &w_nufld, 
+                                    &dw_over_da_nufld, 
+                                    &intw_nufld), 
                  pba->error_message, 
                  pba->error_message)
 
@@ -571,8 +570,8 @@ int background_functions(
                                          pba->w_nufld_bg[n_nufld],
                                          pba->q_size_nufld_bg[n_nufld],
                                          pba->factor_nufld[n_nufld],
-                                         w_nufld_ptr[n_nufld],
-                                         intw_nufld_ptr[n_nufld],
+                                         w_nufld,
+                                         intw_nufld,
                                          &rho_nufld,
                                          &p_nufld),
                  pba->error_message,
@@ -585,14 +584,13 @@ int background_functions(
       p_tot += p_nufld;  
 
       pvecback[pba->index_bg_w_nufld1+n_nufld] = p_nufld/rho_nufld;
-      pvecback[pba->index_bg_intw_nufld1+n_nufld] = intw_nufld[n_nufld];
+      pvecback[pba->index_bg_intw_nufld1+n_nufld] = intw_nufld;
 
       rho_r += 3*p_nufld;
       rho_m += rho_nufld-3*p_nufld;
 
       // Note: dp/dloga = a dp/da = a d(w rho)/da = a rho dw/da - 3w(1+w)rho
-      dp_dloga += a*rho_nufld*dw_over_da_nufld[n_nufld] -
-                  3*w_nufld[n_nufld]*(1+w_nufld[n_nufld])*rho_nufld;
+      dp_dloga += a*rho_nufld*dw_over_da_nufld - 3*w_nufld*(1+w_nufld)*rho_nufld;
 
       // In the perturbations module, we will need the equation of state and its derivative assumming the perturbations mass.
       // The calculation below should not contribute to background.
@@ -696,7 +694,7 @@ int background_functions(
       w_nufld_mass = pvecback[pba->index_bg_w_nufld_mass1 + n_nufld];
       pvecback[pba->index_bg_w_prime_nufld_mass1 + n_nufld] = -a_prime_over_a*w_nufld_mass*((2.-3.*w_nufld_mass)-pseudo_p_nufld_mass_list[n_nufld]/p_nufld_mass_list[n_nufld]);
 
-      pvecback[pba->index_bg_w_prime_nufld1 + n_nufld] = a*a_prime_over_a*dw_over_da_nufld[n_nufld];
+      pvecback[pba->index_bg_w_prime_nufld1 + n_nufld] = a*a_prime_over_a*dw_over_da_nufld;
     }
   }
 
@@ -746,6 +744,11 @@ int background_functions(
     /*  */
 
   }
+
+  if (pba->has_nufld == _TRUE_){
+    free(p_nufld_mass_list);
+    free(pseudo_p_nufld_mass_list);
+  }  
 
   return _SUCCESS_;
 
@@ -2675,10 +2678,7 @@ int background_initial_conditions(
 
   double rho_ncdm, p_ncdm, rho_ncdm_rel_tot=0.;
   double rho_nufld, p_nufld, rho_nufld_rel_tot=0.;
-  double w_nufld[pba->N_nufld];
-  double *w_nufld_ptr = w_nufld;
-  double intw_nufld[pba->N_nufld];
-  double *intw_nufld_ptr = intw_nufld;
+  double w_nufld, intw_nufld;
   double f,Omega_rad, rho_rad;
   int counter,is_early_enough,n_ncdm,n_nufld;
   double scf_lambda;
@@ -2745,9 +2745,9 @@ int background_initial_conditions(
 
         class_call(background_w_nufld(pba,
                                       a,
-                                      w_nufld_ptr+n_nufld,
+                                      &w_nufld,
                                       NULL,
-                                      intw_nufld_ptr+n_nufld),
+                                      &intw_nufld),
                    pba->error_message,
                    pba->error_message);
 
@@ -2756,8 +2756,8 @@ int background_initial_conditions(
                                             pba->w_nufld_bg[n_nufld],
                                             pba->q_size_nufld_bg[n_nufld],
                                             pba->factor_nufld[n_nufld],
-                                            w_nufld[n_nufld],
-                                            intw_nufld_ptr[n_nufld],
+                                            w_nufld,
+                                            intw_nufld,
                                             &rho_nufld,
                                             &p_nufld),
                    pba->error_message,

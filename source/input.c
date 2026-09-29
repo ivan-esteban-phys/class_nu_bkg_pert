@@ -2445,10 +2445,7 @@ int input_read_parameters_species(struct file_content * pfc,
   double rho_ncdm;
   int N_nufld=0;
   double rho_nufld;
-  double w_nufld[N_nufld];
-  double *w_nufld_ptr = w_nufld;
-  double intw_nufld[N_nufld];
-  double *intw_nufld_ptr = intw_nufld;
+  double w_nufld, intw_nufld;
   double scf_lambda;
   double fnu_factor;
   double Omega_tot;
@@ -2865,15 +2862,16 @@ int input_read_parameters_species(struct file_content * pfc,
 
     class_alloc(pba->M_pert_nufld, sizeof(double*)*pba->N_nufld,pba->error_message);   
     class_alloc(pba->Omega0_nufld, sizeof(double*)*pba->N_nufld,pba->error_message);
-
+    pba->Omega0_nufld_tot = 0;
+    
     for (n=0; n < N_nufld; n++){
       pba->M_pert_nufld[n] = pba->m_pert_nufld_in_eV[n]/_k_B_*_eV_/pba->T_nufld/pba->T_cmb;
 
       class_call(background_w_nufld(pba,
 				    1.0,
-				    w_nufld_ptr+n,
+				    &w_nufld,
 				    NULL,
-				    intw_nufld_ptr+n), 
+				    &intw_nufld), 
 		 pba->error_message,
 		 pba->error_message);
 
@@ -2881,8 +2879,8 @@ int input_read_parameters_species(struct file_content * pfc,
 					  pba->w_nufld_bg[n],
 					  pba->q_size_nufld_bg[n],
 					  pba->factor_nufld[n],
-					  w_nufld[n],
-					  intw_nufld[n],
+					  w_nufld,
+					  intw_nufld,
 					  &rho_nufld,
 					  NULL),
 		 pba->error_message,
