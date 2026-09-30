@@ -922,7 +922,7 @@ int perturbations_init(
 
     case (tm_exact):
 
-      class_test((pba->has_ur == _TRUE_) || (pba->has_ncdm == _TRUE_) || (pba->has_nufld == _TRUE_),
+      class_test((pba->has_ur == _FALSE_) && (pba->has_ncdm == _FALSE_) && (pba->has_nufld == _FALSE_),
                  ppt->error_message,
                  "For tensor modes, the method tm_exact requires either ur, ncdm or nufld to be present.");
 
