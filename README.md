@@ -7,5 +7,5 @@ This code is a modification of CLASS (code authored by Julien Lesgourgues, Thoma
 
 See default_nufld.ini for an example run. The species corresponding to neutrinos with different background and perturbations masses is called nufld.
 
-If you use this code, please cite (on top of the CLASS papers) [arXiv:2411.14524](https://arxiv.org/abs/2411.14524) and arXiv:26xx.xxxxx.
+If you use this code, please cite (on top of the CLASS papers) [arXiv:2411.14524](https://arxiv.org/abs/2411.14524) and [arXiv:2612.27357](https://arxiv.org/abs/2612.27357)
 For a detailed description of the model and implementation, see these papers.
